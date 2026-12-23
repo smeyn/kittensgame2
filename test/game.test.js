@@ -1205,3 +1205,16 @@ test("Toggling hodl mode must liquidate b-coin at the pre-switch price", () => {
     expect(game.resPool.get("blackcoin").value).toBe(0);
     expect(game.resPool.get("relic").value).toBe(1e6);
 });
+test("Saves from strangers must not carry html into the game", () => {
+    var payload = "<img src=x onerror=alert(1)>";
+    var data = JSON.stringify({
+        calendar: {year: payload},
+        village: {kittens: [{name: payload, surname: payload}]}
+    });
+
+    var saveData = game._parseLSSaveData(data);
+
+    expect(JSON.stringify(saveData)).not.toMatch(/[<>]/);
+    game.calendar.load(saveData);
+    expect(game.calendar.year).toBe(0);
+});
